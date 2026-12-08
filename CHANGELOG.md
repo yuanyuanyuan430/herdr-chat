@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.8.0](https://github.com/ChmaraX/herdr-chat/compare/v0.7.0...v0.8.0) (2026-12-08)
+
+
+### Features
+
+* **agents:** highlight the focused chat, and support sheet-side ([#95](https://github.com/ChmaraX/herdr-chat/issues/95)) ([136d748](https://github.com/ChmaraX/herdr-chat/commit/136d7484ea796f1671c6b6eca5ee8c8be9b7e226))
+* **agy:** Continue as chat for Antigravity TUIs ([#83](https://github.com/ChmaraX/herdr-chat/issues/83)) ([98fefae](https://github.com/ChmaraX/herdr-chat/commit/98fefaef2f835c7a8e86c884d78037bf82027854))
+* **box:** box scene and typecheck, AGENTS.md and the pull-request skill ([#79](https://github.com/ChmaraX/herdr-chat/issues/79)) ([c9dda7d](https://github.com/ChmaraX/herdr-chat/commit/c9dda7dc2c87b37bef5791943a78b292904228db))
+
+
+### Bug Fixes
+
+* **update:** the release lookup sends a User-Agent, so updates are offered ([#69](https://github.com/ChmaraX/herdr-chat/issues/69)) ([a08e293](https://github.com/ChmaraX/herdr-chat/commit/a08e2938b4b35766d1651604e904e0a45414e2e0))
+
 ## [0.7.0](https://github.com/ChmaraX/herdr-chat/compare/v0.6.0...v0.7.0) (2026-11-27)
 
 
