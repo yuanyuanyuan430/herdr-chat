@@ -11,7 +11,7 @@ import type { ToolMap } from "../tools.ts";
 export type { ToolDetail, UserSource, StopReason, Usage, PlanStep };
 
 /** Provider ids. The core treats this as an opaque string; these are the known ones. */
-export type ProviderId = "pi" | "claude" | "codex" | "agy" | (string & {});
+export type ProviderId = "pi" | "claude" | "codex" | "agy" | "freehand" | (string & {});
 
 /** Base64 image content, as it arrives from the agent. The core saves it to a file. */
 export type ImageBlock = { data: string; mimeType: string };
@@ -43,6 +43,8 @@ export type Capabilities = {
   followUp: boolean;
   /** The picker's levels for the current model; [] = no picker. */
   thinkingLevels: string[];
+  /** False when the agent only reports its configured model and cannot switch in chat. */
+  modelPicker?: boolean;
   /** The agent asks for approval itself (`ask` kind "permission"). */
   permissions: boolean;
   /** [] = no mode chip. */

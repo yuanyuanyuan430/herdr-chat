@@ -54,11 +54,14 @@ export function footerControls(v, t, { width }) {
   const provider = v.providerId();
   const small = tiny || tier === "sm";
   const chevron = () => (small ? div() : icon("chevron-down", 11).text_color(t.dim));
-  const modelTip = withKey(`${v.providerName()}${s.model ? ` · ${name} (${s.model.provider}/${s.model.id})` : ""} · /model`, "model");
-  left.push(chipEl("chip-model", t, { tip: modelTip, onClick: (_e, cx) => v.control("chip:model", cx) }).when(tiny, (e) => e.px(6))
+  const canPickModel = s.capabilities?.modelPicker !== false;
+  const modelInfo = `${v.providerName()}${s.model ? ` · ${name} (${s.model.provider}/${s.model.id})` : ""}`;
+  const modelTip = canPickModel ? withKey(`${modelInfo} · /model`, "model") : `${modelInfo} · Configured by the agent`;
+  left.push(chipEl("chip-model", t, { tip: modelTip,
+    ...(canPickModel ? { onClick: (_e, cx) => v.control("chip:model", cx) } : {}) }).when(tiny, (e) => e.px(6))
     .child(providerIcon(provider, 13))
     .when(!tiny, (e) => e.child(div().max_w(tier === "sm" ? 72 : tier === "md" ? 120 : 180).truncate().child(tier === "sm" ? shortModel(name) : name)))
-    .child(chevron()));
+    .when(canPickModel, (e) => e.child(chevron())));
   drawn.push("model");
   const thinkingChip = caps?.thinkingLevels?.length > 0;
   const level = s.thinking ?? "default";

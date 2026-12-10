@@ -8,7 +8,7 @@
   <a href="#features">features</a> · <a href="#install">install</a> · <a href="#quick-start">quick start</a> · <a href="#keys">keys</a> · <a href="#configuration">configuration</a> · <a href="#limitations">limitations</a> · <a href="CHANGELOG.md">changelog</a>
 </p>
 
-A native chat for **Pi, Claude Code, Codex and Antigravity** in the
+A native chat for **Pi, Claude Code, Codex, Antigravity and FreeHand** in the
 [Herdr](https://herdr.dev) desktop app, in place of their terminal UIs. Each
 agent is the CLI you already use, with your login, settings, extensions,
 skills and sessions. The chat only draws it.
@@ -122,6 +122,23 @@ Change them, or bind a key per agent, in
 `~/.config/herdr-app/data/herdr-chat/keys.json`:
 [herdr-app/mods/chat/KEYS.md](herdr-app/mods/chat/KEYS.md).
 
+## FreeHand
+
+This is a **Herdr Desktop** mod, not a replacement for Alma or a plugin for Alma's Herdr page.
+
+- Use **FreeHand 0.1.4 or later** (official `freehand acp`), with your FreeHand login/settings already configured.
+- From this checkout use `npm ci --ignore-scripts`, then `./install.sh --app --no-subagents` (Node 24+).
+  If your shell still uses an older FreeHand, set `HERDR_CHAT_FREEHAND=/absolute/path/to/new/freehand`
+  for the install, or set `freehand.command` below. This does not change the system `freehand` command.
+- Open the launcher with **⌘I**, then **F**. The same native view shows streamed Markdown, tool cards, images
+  and the reported context and cost. Enter sends; follow-ups queue while FreeHand works; Esc cancels.
+- To continue a terminal conversation, exit its FreeHand instance, open a FreeHand chat in the
+  **original workspace**, and pick it in **/resume**. History is replayed, not re-executed. Both entry points use
+  the exact saved session. Keep only one writer on that session. `/tui` hands the chat back to the FreeHand TUI.
+- The model and effort are read from the session; configure them in FreeHand. ACP 0.1.5 does not offer
+  runtime model switches, approvals, in-chat compaction or message-level forks. A project that FreeHand has not
+  been told to trust still does not load that project's instructions. Commands run as your user, as in FreeHand.
+
 ## Configuration
 
 The model, effort, permissions, MCP servers and the rest stay in each
@@ -136,6 +153,7 @@ it; every key is optional):
   "pi":     { "command": "/path/to/pi", "args": ["--model", "anthropic/claude-sonnet-4-5"] },
   "claude": { "env": { "CLAUDE_CONFIG_DIR": "/path/to/config" } },
   "codex":  { "tui": ["my-wrapper", "codex"] },
+  "freehand": { "command": "/path/to/freehand-with-acp" },
   "updates": { "check": false }
 }
 ```

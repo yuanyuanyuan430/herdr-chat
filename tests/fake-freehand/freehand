@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// ACP v1 fixture matching the public FreeHand 0.1.5 wire, with no tool execution.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline";
+import { join } from "node:path";
+import { randomBytes } from "node:crypto";
+
+const root = join(process.env.FREEHAND_HOME, "sessions");
+const send = (msg) => process.stdout.write(JSON.stringify({ jsonrpc: "2.0", ...msg }) + "\n");
+const result = (id, payload = {}) => send({ id, result: payload });
+const error = (id, code, message) => send({ id, error: { code, message } });
+const update = (sessionId, u) => send({ method: "session/update", params: { sessionId, update: u } });
+const chunk = (id, sessionUpdate, text) => update(id, { sessionUpdate, content: { type: "text", text } });
+const sessionFile = (id) => join(root, id, "session.json");
+const historyPath = (id) => join(root, id, "history.json");
+const reply = "## 原生中文回放\n\n| 能力 | 结果 |\n| --- | --- |\n| 工具卡 | **已完成** |\n| 行内代码 | `freehand` |";
+let running;
+
+if (process.argv.at(-1) !== "acp") process.exit(2);
+const input = createInterface({ input: process.stdin, crlfDelay: Infinity });
+input.on("line", (line) => {
+  const { id, method, params } = JSON.parse(line);
+  const sid = params?.sessionId;
+  if (method === "initialize") {
+    result(id, { protocolVersion: 1, agentInfo: { name: "freehand", version: "0.1.5" },
+      agentCapabilities: { loadSession: true, promptCapabilities: { image: true } } });
+  } else if (method === "session/new") {
+    const sid = "20261210-060000-" + randomBytes(3).toString("hex");
+    mkdirSync(join(root, sid, ".state"), { recursive: true });
+    writeFileSync(sessionFile(sid), JSON.stringify({ id: sid, cwd: params.cwd, title: "离线排版验收" }));
+    writeFileSync(join(root, sid, "config.json"), JSON.stringify({ model: "demo-model", reasoning_effort: "high", context_window: 128000 }));
+    writeFileSync(historyPath(sid), "[]");
+    result(id, { sessionId: sid });
+  } else if (method === "session/load") {
+    const info = JSON.parse(readFileSync(sessionFile(sid)));
+    if (params.cwd !== info.cwd) return error(id, -32602, "cwd does not match the saved session directory.");
+    if (info.busy) return error(id, -32000, "Session is running in another Freehand process.");
+    for (const [n, entry] of JSON.parse(readFileSync(historyPath(sid))).entries()) {
+      chunk(sid, "user_message_chunk", entry.text);
+      if (entry.image) update(sid, { sessionUpdate: "user_message_chunk", content: entry.image });
+      if (entry.tool) {
+        const toolCallId = `replay-${n}`;
+        update(sid, { sessionUpdate: "tool_call", toolCallId, title: "检查排版", kind: "execute",
+          status: "in_progress", rawInput: { command: "printf demo" } });
+        update(sid, { sessionUpdate: "tool_call_update", toolCallId, status: "completed",
+          content: [{ type: "content", content: { type: "text", text: "demo" } }] });
+      }
+      chunk(sid, "agent_message_chunk", entry.reply);
+    }
+    result(id);
+  } else if (method === "session/prompt" && !running) {
+    const text = params.prompt.find((x) => x.type === "text")?.text ?? "";
+    const image = params.prompt.find((x) => x.type === "image");
+    const answer = text === "续聊" ? "仍在同一会话" : reply;
+    chunk(sid, "agent_thought_chunk", "准备排版");
+    update(sid, { sessionUpdate: "tool_call", toolCallId: "fixture", title: "检查排版", kind: "execute",
+      status: "in_progress", rawInput: { command: "printf demo", description: "检查排版" } });
+    const finish = () => {
+      running = undefined;
+      update(sid, { sessionUpdate: "tool_call_update", toolCallId: "fixture", status: "completed",
+        content: [{ type: "content", content: { type: "text", text: "demo" } }] });
+      // FreeHand emits only the exact session's chunks. An unrelated notification
+      // here proves the chat never displays a chunk for a different ID.
+      chunk("unrelated", "agent_message_chunk", "DO NOT SHOW");
+      chunk(sid, "agent_message_chunk", answer.slice(0, 17));
+      chunk(sid, "agent_message_chunk", answer.slice(17));
+      writeFileSync(join(root, sid, ".state", "meta.json"),
+        JSON.stringify({ last_context_tokens: 32000, cost_known: true, cost_usd: 0.012 }));
+      const prior = JSON.parse(readFileSync(historyPath(sid)));
+      writeFileSync(historyPath(sid), JSON.stringify([...prior, { text, reply: answer, image, tool: true }]));
+      result(id, { stopReason: "end_turn" });
+    };
+    running = { id, sid, timer: setTimeout(finish, text === "取消" ? 10000 : 280) };
+  } else if (method === "session/cancel" && running && sid === running.sid) {
+    clearTimeout(running.timer);
+    update(sid, { sessionUpdate: "tool_call_update", toolCallId: "fixture", status: "failed" });
+    result(running.id, { stopReason: "cancelled" });
+    running = undefined;
+  } else if (id !== undefined) {
+    error(id, -32601, "Unsupported method");
+  }
+});
+input.on("close", () => process.exit(0));

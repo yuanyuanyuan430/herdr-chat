@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { homedir } from "node:os";
 import { AgyProcess, AgyRpcError, type RequestId } from "./rpc.ts";
-import { AgyMapper, mapStopReason, mapUsage } from "./mapper.ts";
+import { AcpEvents, mapStopReason, mapUsage } from "../acp-events.ts";
 import { AGY_TOOLS } from "./tools.ts";
 import { agentEnv } from "../env.ts";
 import { num, str } from "../../tools.ts";
@@ -116,7 +116,7 @@ export class AgyAdapter implements ProviderAdapter {
   private opts: AdapterOptions;
   private proc: AgyProcess | null = null;
   private host: AdapterHost | null = null;
-  private mapper = new AgyMapper();
+  private mapper = new AcpEvents();
 
   private sessionId: string | null = null;
   private configOptions: Rec[] = [];

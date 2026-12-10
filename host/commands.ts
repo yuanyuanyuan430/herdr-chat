@@ -43,7 +43,7 @@ export function builtins(ctx: BuiltinContext): Command[] {
     const argv = ctx.utility(name);
     if (argv) out.push({ ...B(name, description, "client"), argv, ...typed(name) });
   };
-  out.push(B("model", "Choose the model", "client", "[provider/id]"));
+  if (caps.modelPicker !== false) out.push(B("model", "Choose the model", "client", "[provider/id]"));
   if (caps.thinkingLevels.length) out.push(B("thinking", "Choose the thinking level (effort)", "client", "[level]"));
   if (caps.compact) out.push(B("compact", "Compact the conversation", "host", caps.compactInstructions ? "[instructions]" : undefined));
   out.push(B("new", "Start a new session", "host"));

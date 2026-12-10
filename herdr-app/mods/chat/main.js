@@ -1235,6 +1235,7 @@ export default class HerdrChat extends View {
   }
 
   openModelPicker(cx) {
+    if (this.store.state.capabilities?.modelPicker === false) return;
     cx.spawn(async (cx) => {
       try {
         const d = await this.req("models", {}, cx);

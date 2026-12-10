@@ -52,6 +52,7 @@ const CHOICES = [
   { id: "claude", label: "Claude Code", icon: "claude", letter: "c" },
   { id: "codex", label: "Codex", icon: "codex", letter: "x" },
   { id: "agy", label: "Antigravity", icon: "agy", letter: "a" },
+  { id: "freehand", label: "FreeHand", icon: "freehand", tint: true, letter: "f" },
   { id: "terminal", label: "Terminal", icon: "terminal", tint: true, letter: "t", isTerminal: true },
 ];
 const PREFS = () => `${appHome()}/data/herdr-chat/launcher.json`;
@@ -368,9 +369,16 @@ export default class NewChat extends View {
     });
     cx.spawn(async (cx) => {
       try {
-        const known = await knownAgents();
+        const read = async (path) => {
+          try { return JSON.parse((await readTextFile(`${appHome()}/${path}`)) ?? "{}") ?? {}; } catch { return {}; }
+        };
+        const [known, config, settings] = await Promise.all([
+          knownAgents().catch(() => []), read("mods/chat/config.json"), read("data/herdr-chat/settings.json"),
+        ]);
         this.installed = Object.fromEntries(CHOICES.filter((c) => !c.isTerminal)
-          .map((c) => [c.id, known.find((a) => HERDR_AGENTS[a.key] === c.id)?.installed !== false]));
+          .map((c) => [c.id, c.id === "freehand" ?
+            Boolean(settings.freehand?.command || config.freehand || known.find((a) => a.key === "freehand")?.installed) :
+            known.find((a) => HERDR_AGENTS[a.key] === c.id)?.installed !== false]));
         setShared(INSTALLED_CACHE, this.installed);
       } catch {}
       cx.notify();
@@ -389,7 +397,8 @@ export default class NewChat extends View {
 
   // The rows: every agent knownAgents doesn't report missing (unknown yet: every one), and Terminal.
   visible() {
-    return CHOICES.filter((c) => c.isTerminal || this.installed?.[c.id] !== false);
+    return CHOICES.filter((c) => c.isTerminal || (c.id === "freehand" ?
+      this.installed?.freehand === true : this.installed?.[c.id] !== false));
   }
 
   // The highlighted row of `list`: the one moved to, else the last choice, else the first. By id, so it

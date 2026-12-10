@@ -1,4 +1,4 @@
-// Pure translation of Antigravity ACP `session/update` notifications into
+// Pure translation of ACP `session/update` notifications into
 // herdr-chat NormalizedEvents, used for both live runs and `session/load` replay.
 import type {
   AssistantBlock,
@@ -7,8 +7,8 @@ import type {
   PlanStep,
   StopReason,
   Usage,
-} from "../types.ts";
-import { num, str } from "../../tools.ts";
+} from "./types.ts";
+import { num, str } from "../tools.ts";
 
 type Rec = Record<string, any>;
 
@@ -101,7 +101,7 @@ function mapPlanStatus(status: unknown): PlanStep["status"] {
   return "pending";
 }
 
-export class AgyMapper {
+export class AcpEvents {
   private inAssistant = false;
   private nextIndex = 0;
   private openBlock: { index: number; kind: "text" | "thinking" } | null = null;
@@ -157,7 +157,7 @@ export class AgyMapper {
   }
 
   /** Flush any open replay/turn state when a turn ends or history replay completes. */
-  finishTurn(opts: { stopReason?: StopReason; error?: string; model?: string; usage?: Usage } = {}): NormalizedEvent[] {
+  finishTurn(opts: { stopReason?: StopReason; error?: string; model?: string; usage?: Usage; replay?: boolean } = {}): NormalizedEvent[] {
     const out: NormalizedEvent[] = [];
     this.flushPendingUser(out);
     if (!this.inAssistant) {
@@ -175,7 +175,7 @@ export class AgyMapper {
       return out;
     }
     this.closeOpenBlock(out);
-    const durationMs = this.turnStartAt !== null ? Math.max(0, Date.now() - this.turnStartAt) : undefined;
+    const durationMs = !opts.replay && this.turnStartAt !== null ? Math.max(0, Date.now() - this.turnStartAt) : undefined;
     out.push({
       type: "assistant_end",
       content: this.blocks,
@@ -200,7 +200,7 @@ export class AgyMapper {
     if (!kind) return out;
 
     if (kind === "user_message_chunk") {
-      if (this.inAssistant) out.push(...this.finishTurn({ stopReason: "stop", model: opts.model }));
+      if (this.inAssistant) out.push(...this.finishTurn({ stopReason: "stop", model: opts.model, replay: opts.replay }));
       const c = u.content as Rec | undefined;
       if (!this.pendingUser) this.pendingUser = { text: "", images: [] };
       if (c?.type === "text" && typeof c.text === "string") {

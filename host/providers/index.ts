@@ -2,6 +2,7 @@
 import { PiAdapter } from "./pi/adapter.ts";
 import { ClaudeAdapter } from "./claude/adapter.ts";
 import { CodexAdapter } from "./codex/adapter.ts";
+import { FreeHandAdapter } from "./freehand/adapter.ts";
 import { AgyAdapter } from "./agy/adapter.ts";
 import { piTuiSession } from "./pi/tui.ts";
 import { claudeTuiSession } from "./claude/tui.ts";
@@ -28,6 +29,11 @@ export const PROVIDERS: Record<string, Factory> = {
   pi: { command: "pi", label: "Pi", create: (o) => new PiAdapter(o), tuiSession: piTuiSession },
   claude: { command: "claude", label: "Claude Code", create: (o) => new ClaudeAdapter(o), tuiSession: claudeTuiSession },
   codex: { command: "codex", label: "Codex", create: (o) => new CodexAdapter(o), tuiSession: codexTuiSession },
+  freehand: {
+    command: "freehand", label: "FreeHand", create: (o) => new FreeHandAdapter(o),
+    // Don't stop an existing writer to guess a session. Pick the saved conversation after exiting its TUI.
+    tuiSession: () => { throw new Error("Exit FreeHand and use /resume in a native FreeHand chat."); },
+  },
   agy: { command: "agy", label: "Antigravity", herdrApp: "antigravity", create: (o) => new AgyAdapter(o), tuiSession: agyTuiSession },
 };
 

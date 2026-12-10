@@ -28,10 +28,10 @@ import { keyLabel } from "../herdr-app/mods/chat/chord.js";
 import { replaceFile } from "./file.ts";
 
 type Json = any;
-export const NAMES = ["open", "pi", "claude", "codex", "agy", "continue"] as const;
+export const NAMES = ["open", "pi", "claude", "codex", "agy", "freehand", "continue"] as const;
 export type Name = (typeof NAMES)[number];
-export const ACTION: Record<Name, string> = { open: "mod.open:new-chat", pi: "new-chat.pi", claude: "new-chat.claude", codex: "new-chat.codex", agy: "new-chat.agy", continue: "new-chat.continue" };
-export const TITLE: Record<Name, string> = { open: "New chat", pi: "Pi chat", claude: "Claude Code chat", codex: "Codex chat", agy: "Antigravity chat", continue: "Continue as chat" };
+export const ACTION: Record<Name, string> = { open: "mod.open:new-chat", pi: "new-chat.pi", claude: "new-chat.claude", codex: "new-chat.codex", agy: "new-chat.agy", freehand: "new-chat.freehand", continue: "new-chat.continue" };
+export const TITLE: Record<Name, string> = { open: "New chat", pi: "Pi chat", claude: "Claude Code chat", codex: "Codex chat", agy: "Antigravity chat", freehand: "FreeHand chat", continue: "Continue as chat" };
 
 export type Own = { [chord: string]: { action: string; was: string | null } };
 export type Record2 = { version: 2; global: Own };
